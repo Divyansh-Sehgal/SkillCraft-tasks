@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do Web App</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #1a1a2e;
+        min-height: 100vh;
+        color: #e0e0e0;
+        padding: 20px;
+      }
+
+      .app-container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        padding: 30px 0 20px;
+      }
+
+      header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      header p {
+        color: #888;
+        margin-top: 6px;
+        font-size: 0.95rem;
+      }
+
+      .add-task-card {
+        background: #16213e;
+        border-radius: 16px;
+        padding: 24px;
+        margin: 24px 0;
+        border: 1px solid #2a2a4a;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .add-task-card h2 {
+        font-size: 1rem;
+        color: #aaa;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .input-row input[type="text"] {
+        flex: 1;
+        background: #0f3460;
+        border: 1px solid #2a2a5a;
+        border-radius: 10px;
+        padding: 12px 16px;
+        color: #fff;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .input-row input[type="text"]:focus {
+        border-color: #667eea;
+      }
+
+      .input-row input[type="text"]::placeholder {
+        color: #555;
+      }
+
+      .datetime-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+
+      .datetime-row input[type="date"],
+      .datetime-row input[type="time"],
+      .datetime-row select {
+        background: #0f3460;
+        border: 1px solid #2a2a5a;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #ccc;
+        font-size: 0.9rem;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .datetime-row select {
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .btn {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        white-space: nowrap;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+
+      /* Filters */
+      .filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .filter-btn {
+        padding: 7px 18px;
+        border-radius: 20px;
+        border: 1px solid #2a2a5a;
+        background: transparent;
+        color: #888;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        border-color: transparent;
+      }
+
+      .stats {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .stat-chip {
+        background: #16213e;
+        border: 1px solid #2a2a4a;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        color: #aaa;
+      }
+
+      .stat-chip span {
+        color: #667eea;
+        font-weight: 700;
+      }
+
+      /* Task List */
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .task-card {
+        background: #16213e;
+        border: 1px solid #2a2a4a;
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        transition: all 0.2s;
+        animation: slideIn 0.25s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .task-card:hover {
+        border-color: #667eea44;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.1);
+      }
+
+      .task-card.completed {
+        opacity: 0.55;
+      }
+
+      .task-card.completed .task-title {
+        text-decoration: line-through;
+        color: #666;
+      }
+
+      .check-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #667eea;
+        background: transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        color: transparent;
+        font-size: 14px;
+      }
+
+      .task-card.completed .check-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-color: transparent;
+      }
+
+      .task-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .task-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #e0e0e0;
+        margin-bottom: 6px;
+        word-break: break-word;
+      }
+
+      .task-meta {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .badge {
+        font-size: 0.75rem;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .badge-high {
+        background: #ff4d4d22;
+        color: #ff6b6b;
+        border: 1px solid #ff4d4d44;
+      }
+      .badge-medium {
+        background: #ffa50022;
+        color: #ffb347;
+        border: 1px solid #ffa50044;
+      }
+      .badge-low {
+        background: #00ff8822;
+        color: #69ff98;
+        border: 1px solid #00ff8844;
+      }
+
+      .meta-text {
+        font-size: 0.8rem;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        background: transparent;
+        border: 1px solid #2a2a5a;
+        border-radius: 8px;
+        padding: 6px 10px;
+        color: #888;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+      }
+
+      .icon-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+      }
+      .icon-btn.delete:hover {
+        border-color: #ff4d4d;
+        color: #ff4d4d;
+      }
+
+      /* Edit Modal */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-overlay.open {
+        display: flex;
+      }
+
+      .modal {
+        background: #16213e;
+        border: 1px solid #2a2a5a;
+        border-radius: 18px;
+        padding: 28px;
+        width: 90%;
+        max-width: 480px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .modal h3 {
+        font-size: 1.2rem;
+        margin-bottom: 18px;
+        color: #e0e0e0;
+      }
+
+      .modal input[type="text"],
+      .modal input[type="date"],
+      .modal input[type="time"],
+      .modal select {
+        width: 100%;
+        background: #0f3460;
+        border: 1px solid #2a2a5a;
+        border-radius: 10px;
+        padding: 11px 14px;
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+        margin-bottom: 12px;
+        display: block;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid #2a2a5a;
+        color: #aaa;
+      }
+
+      .btn-secondary:hover {
+        border-color: #667eea;
+        color: #667eea;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+        color: #555;
+      }
+
+      .empty-state .icon {
+        font-size: 3rem;
+        margin-bottom: 12px;
+      }
+      .empty-state p {
+        font-size: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header>
+        <h1>📝 To-Do App</h1>
+        <p>Stay organized, stay productive</p>
+      </header>
+
+      <!-- Add Task -->
+      <div class="add-task-card">
+        <h2>+ New Task</h2>
+        <div class="input-row">
+          <input
+            type="text"
+            id="taskInput"
+            placeholder="What needs to be done?"
+          />
+          <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+        </div>
+        <div class="datetime-row">
+          <input type="date" id="taskDate" />
+          <input type="time" id="taskTime" />
+          <select id="taskPriority">
+            <option value="medium">⚡ Medium Priority</option>
+            <option value="high">🔴 High Priority</option>
+            <option value="low">🟢 Low Priority</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-chip">Total: <span id="statTotal">0</span></div>
+        <div class="stat-chip">Completed: <span id="statDone">0</span></div>
+        <div class="stat-chip">Pending: <span id="statPending">0</span></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('all', this)">
+          All
+        </button>
+        <button class="filter-btn" onclick="setFilter('pending', this)">
+          Pending
+        </button>
+        <button class="filter-btn" onclick="setFilter('completed', this)">
+          Completed
+        </button>
+        <button class="filter-btn" onclick="setFilter('high', this)">
+          🔴 High
+        </button>
+        <button class="filter-btn" onclick="setFilter('medium', this)">
+          ⚡ Medium
+        </button>
+        <button class="filter-btn" onclick="setFilter('low', this)">
+          🟢 Low
+        </button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+      <div class="modal">
+        <h3>✏️ Edit Task</h3>
+        <input type="text" id="editTitle" placeholder="Task title" />
+        <input type="date" id="editDate" />
+        <input type="time" id="editTime" />
+        <select id="editPriority">
+          <option value="medium">⚡ Medium Priority</option>
+          <option value="high">🔴 High Priority</option>
+          <option value="low">🟢 Low Priority</option>
+        </select>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="saveEdit()">
+            Save Changes
+          </button>
+          <button class="btn btn-secondary" onclick="closeModal()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let tasks = JSON.parse(localStorage.getItem("todo_tasks") || "[]");
+      let currentFilter = "all";
+      let editingId = null;
+
+      function save() {
+        localStorage.setItem("todo_tasks", JSON.stringify(tasks));
+        render();
+      }
+
+      function addTask() {
+        const title = document.getElementById("taskInput").value.trim();
+        if (!title) return;
+
+        tasks.unshift({
+          id: Date.now(),
+          title,
+          completed: false,
+          priority: document.getElementById("taskPriority").value,
+          date: document.getElementById("taskDate").value,
+          time: document.getElementById("taskTime").value,
+          createdAt: new Date().toISOString(),
+        });
+
+        document.getElementById("taskInput").value = "";
+        document.getElementById("taskDate").value = "";
+        document.getElementById("taskTime").value = "";
+        document.getElementById("taskPriority").value = "medium";
+        save();
+      }
+
+      document.getElementById("taskInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addTask();
+      });
+
+      function toggleTask(id) {
+        const t = tasks.find((t) => t.id === id);
+        if (t) {
+          t.completed = !t.completed;
+          save();
+        }
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter((t) => t.id !== id);
+        save();
+      }
+
+      function openEdit(id) {
+        const t = tasks.find((t) => t.id === id);
+        if (!t) return;
+        editingId = id;
+        document.getElementById("editTitle").value = t.title;
+        document.getElementById("editDate").value = t.date || "";
+        document.getElementById("editTime").value = t.time || "";
+        document.getElementById("editPriority").value = t.priority;
+        document.getElementById("editModal").classList.add("open");
+      }
+
+      function saveEdit() {
+        const t = tasks.find((t) => t.id === editingId);
+        if (!t) return;
+        t.title = document.getElementById("editTitle").value.trim() || t.title;
+        t.date = document.getElementById("editDate").value;
+        t.time = document.getElementById("editTime").value;
+        t.priority = document.getElementById("editPriority").value;
+        closeModal();
+        save();
+      }
+
+      function closeModal() {
+        document.getElementById("editModal").classList.remove("open");
+        editingId = null;
+      }
+
+      document.getElementById("editModal").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("editModal")) closeModal();
+      });
+
+      function setFilter(f, btn) {
+        currentFilter = f;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      }
+
+      function formatDateTime(date, time) {
+        let parts = [];
+        if (date)
+          parts.push(
+            new Date(date + "T00:00").toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+          );
+        if (time) {
+          const [h, m] = time.split(":");
+          const d = new Date();
+          d.setHours(h, m);
+          parts.push(
+            d.toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit",
+            }),
+          );
+        }
+        return parts.join(" at ");
+      }
+
+      function render() {
+        let filtered = tasks;
+        if (currentFilter === "pending")
+          filtered = tasks.filter((t) => !t.completed);
+        else if (currentFilter === "completed")
+          filtered = tasks.filter((t) => t.completed);
+        else if (["high", "medium", "low"].includes(currentFilter))
+          filtered = tasks.filter((t) => t.priority === currentFilter);
+
+        const done = tasks.filter((t) => t.completed).length;
+        document.getElementById("statTotal").textContent = tasks.length;
+        document.getElementById("statDone").textContent = done;
+        document.getElementById("statPending").textContent =
+          tasks.length - done;
+
+        const list = document.getElementById("taskList");
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="empty-state"><div class="icon">✅</div><p>No tasks here. Add one above!</p></div>`;
+          return;
+        }
+
+        list.innerHTML = filtered
+          .map(
+            (t) => `
+      <div class="task-card ${t.completed ? "completed" : ""}">
+        <button class="check-btn" onclick="toggleTask(${t.id})">✓</button>
+        <div class="task-content">
+          <div class="task-title">${escHtml(t.title)}</div>
+          <div class="task-meta">
+            <span class="badge badge-${t.priority}">${t.priority}</span>
+            ${t.date || t.time ? `<span class="meta-text">📅 ${formatDateTime(t.date, t.time)}</span>` : ""}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="icon-btn" onclick="openEdit(${t.id})" title="Edit">✏️</button>
+          <button class="icon-btn delete" onclick="deleteTask(${t.id})" title="Delete">🗑️</button>
+        </div>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      function escHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      render();
+    </script>
+  </body>
+</html>
